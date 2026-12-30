@@ -1,0 +1,702 @@
+{
+  "schemaVersion": 1,
+  "id": "custom.split-flap-clock",
+  "name": "时光盒子",
+  "version": "1.4.4",
+  "author": "fuhaojie-star",
+  "origin": "community",
+  "description": "机场翻页钟风格的时光盒子：磨砂黑翻牌 + 白色油漆字，逼真翻牌落页动画 + 机械翻牌音效；点击日期牌整排翻到阴历干支；底色铺满窗口，随格子大小等比缩放",
+  "icon": "🕰️",
+  "defaultSize": {
+    "width": 464,
+    "height": 191
+  },
+  "script": {
+    "entry": "logic.js",
+    "tickIntervalMs": 100,
+    "visualTick": true
+  },
+  "settings": [
+    {
+      "key": "hourFormat",
+      "type": "choice",
+      "label": "小时制",
+      "default": "24",
+      "options": [
+        {
+          "value": "24",
+          "label": "24 小时制"
+        },
+        {
+          "value": "12",
+          "label": "12 小时制（AM / PM）"
+        }
+      ]
+    },
+    {
+      "key": "showSeconds",
+      "type": "toggle",
+      "label": "显示秒",
+      "default": true
+    },
+    {
+      "key": "showDateBar",
+      "type": "toggle",
+      "label": "显示日期牌（点击可在公历 / 阴历干支之间翻页）",
+      "default": true
+    },
+    {
+      "key": "flipSound",
+      "type": "toggle",
+      "label": "翻牌音效",
+      "default": true
+    },
+    {
+      "key": "soundMode",
+      "type": "choice",
+      "label": "发声时机",
+      "default": "sec1",
+      "options": [
+        {
+          "value": "sec1",
+          "label": "每秒（读秒）"
+        },
+        {
+          "value": "sec10",
+          "label": "每 10 秒"
+        },
+        {
+          "value": "sec30",
+          "label": "每 30 秒"
+        },
+        {
+          "value": "min1",
+          "label": "每分钟"
+        },
+        {
+          "value": "min10",
+          "label": "每 10 分钟"
+        },
+        {
+          "value": "min30",
+          "label": "每 30 分钟"
+        },
+        {
+          "value": "hour1",
+          "label": "每小时"
+        },
+        {
+          "value": "off",
+          "label": "静音"
+        }
+      ]
+    },
+    {
+      "key": "soundVolume",
+      "type": "number",
+      "label": "音效音量（0-100）",
+      "default": 55,
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "capsule": {
+    "title": "${$computed.clockHm}",
+    "summary": "${$computed.dateLabel} · ${$computed.weekLabel}",
+    "glyph": "🕰️"
+  },
+  "root": "rootStack",
+  "elements": {
+    "rootStack": {
+      "type": "ZStack",
+      "children": [
+        "boardBox",
+        "contentStack"
+      ]
+    },
+    "boardBox": {
+      "type": "Grid",
+      "columns": "${$computed.boardCols}",
+      "rows": "${$computed.boardRows}",
+      "spacing": 0,
+      "horizontalAlignment": "center",
+      "verticalAlignment": "center",
+      "children": [
+        "boardImg"
+      ]
+    },
+    "boardImg": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 0,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "flap/board.png",
+      "column": 0,
+      "row": 0
+    },
+    "contentStack": {
+      "type": "Stack",
+      "orientation": "vertical",
+      "spacing": 0,
+      "horizontalAlignment": "center",
+      "verticalAlignment": "center",
+      "children": [
+        "clockGrid",
+        "infoGrid"
+      ]
+    },
+    "clockGrid": {
+      "type": "Grid",
+      "columns": "${$computed.clockCols}",
+      "rows": "${$computed.clockRows}",
+      "spacing": 0,
+      "horizontalAlignment": "center",
+      "verticalAlignment": "center",
+      "children": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "c1",
+        "c2"
+      ]
+    },
+    "t1": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.f1}",
+      "column": 0,
+      "row": 0
+    },
+    "t2": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.f2}",
+      "column": 2,
+      "row": 0
+    },
+    "t3": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.f3}",
+      "column": 4,
+      "row": 0
+    },
+    "t4": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.f4}",
+      "column": 6,
+      "row": 0
+    },
+    "t5": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.f5}",
+      "when": "${$settings.showSeconds != 'false'}",
+      "column": 8,
+      "row": 0
+    },
+    "t6": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.f6}",
+      "when": "${$settings.showSeconds != 'false'}",
+      "column": 10,
+      "row": 0
+    },
+    "c1": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 0,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "flap/colon.png",
+      "column": 3,
+      "row": 0
+    },
+    "c2": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 0,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "flap/colon.png",
+      "when": "${$settings.showSeconds != 'false'}",
+      "column": 7,
+      "row": 0
+    },
+    "infoGrid": {
+      "type": "Grid",
+      "columns": "${$computed.infoCols}",
+      "rows": "${$computed.infoRows}",
+      "horizontalAlignment": "center",
+      "verticalAlignment": "center",
+      "spacing": 2,
+      "when": "${$settings.showDateBar != 'false'}",
+      "tooltip": "点击翻牌：公历 / 农历干支",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      },
+      "children": [
+        "dCell1",
+        "dCell2",
+        "dCell3",
+        "dCell4",
+        "dCell5",
+        "dCell6",
+        "dCell7",
+        "dCell8",
+        "dCell9",
+        "dCell10",
+        "dCell11",
+        "dCell12",
+        "dCell13",
+        "dCell14"
+      ]
+    },
+    "dCell1": {
+      "type": "ZStack",
+      "column": 0,
+      "row": 0,
+      "children": [
+        "dGlyph1",
+        "dRoll1"
+      ]
+    },
+    "dGlyph1": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt1}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll1": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl1}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell2": {
+      "type": "ZStack",
+      "column": 1,
+      "row": 0,
+      "children": [
+        "dGlyph2",
+        "dRoll2"
+      ]
+    },
+    "dGlyph2": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt2}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll2": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl2}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell3": {
+      "type": "ZStack",
+      "column": 2,
+      "row": 0,
+      "children": [
+        "dGlyph3",
+        "dRoll3"
+      ]
+    },
+    "dGlyph3": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt3}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll3": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl3}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell4": {
+      "type": "ZStack",
+      "column": 3,
+      "row": 0,
+      "children": [
+        "dGlyph4",
+        "dRoll4"
+      ]
+    },
+    "dGlyph4": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt4}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll4": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl4}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell5": {
+      "type": "ZStack",
+      "column": 4,
+      "row": 0,
+      "children": [
+        "dGlyph5",
+        "dRoll5"
+      ]
+    },
+    "dGlyph5": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt5}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll5": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl5}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell6": {
+      "type": "ZStack",
+      "column": 5,
+      "row": 0,
+      "children": [
+        "dGlyph6",
+        "dRoll6"
+      ]
+    },
+    "dGlyph6": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt6}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll6": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl6}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell7": {
+      "type": "ZStack",
+      "column": 6,
+      "row": 0,
+      "children": [
+        "dGlyph7",
+        "dRoll7"
+      ]
+    },
+    "dGlyph7": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt7}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll7": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl7}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell8": {
+      "type": "ZStack",
+      "column": 7,
+      "row": 0,
+      "children": [
+        "dGlyph8",
+        "dRoll8"
+      ]
+    },
+    "dGlyph8": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt8}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll8": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl8}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell9": {
+      "type": "ZStack",
+      "column": 8,
+      "row": 0,
+      "children": [
+        "dGlyph9",
+        "dRoll9"
+      ]
+    },
+    "dGlyph9": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt9}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll9": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl9}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell10": {
+      "type": "ZStack",
+      "column": 9,
+      "row": 0,
+      "children": [
+        "dGlyph10",
+        "dRoll10"
+      ]
+    },
+    "dGlyph10": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt10}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll10": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl10}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell11": {
+      "type": "ZStack",
+      "column": 10,
+      "row": 0,
+      "children": [
+        "dGlyph11",
+        "dRoll11"
+      ]
+    },
+    "dGlyph11": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt11}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll11": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl11}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell12": {
+      "type": "ZStack",
+      "column": 11,
+      "row": 0,
+      "children": [
+        "dGlyph12",
+        "dRoll12"
+      ]
+    },
+    "dGlyph12": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt12}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll12": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl12}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell13": {
+      "type": "ZStack",
+      "column": 12,
+      "row": 0,
+      "children": [
+        "dGlyph13",
+        "dRoll13"
+      ]
+    },
+    "dGlyph13": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt13}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll13": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl13}",
+      "when": "${$computed.rolling == '1'}"
+    },
+    "dCell14": {
+      "type": "ZStack",
+      "column": 13,
+      "row": 0,
+      "children": [
+        "dGlyph14",
+        "dRoll14"
+      ]
+    },
+    "dGlyph14": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.dt14}",
+      "onClick": {
+        "type": "script.run",
+        "fn": "onTogglePage"
+      }
+    },
+    "dRoll14": {
+      "type": "Image",
+      "stretch": "fill",
+      "cornerRadius": 9,
+      "minHeight": 0,
+      "maxHeight": 4000,
+      "src": "${$computed.rl14}",
+      "when": "${$computed.rolling == '1'}"
+    }
+  },
+  "state": {}
+}
